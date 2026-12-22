@@ -1,28 +1,30 @@
 import os
+
 from openai import OpenAI
 
-# Инициализация клиента для GigaChat через Cloud.ru Foundation Models
-# Документация: https://cloud.ru/docs/foundation-models
+api_key = os.environ["API_KEY"]
+url = "https://foundation-models.api.cloud.ru/v1"
+
 client = OpenAI(
-    api_key=os.environ.get("API_KEY"),
-    base_url="https://foundation-models.api.cloud.ru/v1"
+    api_key=api_key,
+    base_url=url
 )
 
-MODEL = "ai-sage/GigaChat3-10B-A1.8B"  # или другая доступная модель
+response = client.chat.completions.create(
+    model="GigaChat/GigaChat-4-708B-A41",
+    max_tokens=2500,
+    temperature=0.5,
+    presence_penalty=0,
+    top_p=0.95,
+    messages=[
+        {
+            "role": "user",
+            "content":"Как написать хороший код?"
+        }
+    ]
+)
 
-
-def call_llm(system_prompt: str, user_text: str) -> str:
-    """Универсальная функция вызова LLM с системным промптом и текстом."""
-    response = client.chat.completions.create(
-        model=MODEL,
-        max_tokens=2000,
-        temperature=0.3,
-        messages=[
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_text}
-        ]
-    )
-    return response.choices[0].message.content
+print(response.choices[0].message.content)
 
 
 # ========== АГЕНТ 1: КРИТИК ИСТОЧНИКОВ ==========
